@@ -1,0 +1,19 @@
+.vscode/**
+.vscode-test/**
+src/**
+.gitignore
+.yarnrc
+vsc-extension-quickstart.md
+**/tsconfig.json
+**/eslint.config.mjs
+**/*.map
+**/*.ts
+# 包含dist目录但排除不必要的文件
+!dist/mcp/**
+!dist/extension/**
+!dist/node_modules/**
+node_modules/**
+!node_modules/sqlite3/**
+performance-test.js
+pnpm-lock.yaml
+test/**

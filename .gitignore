@@ -1,0 +1,11 @@
+out
+node_modules
+.vscode-test/
+*.vsix
+.DS_Store
+
+# AI Code Tracker 开发环境生成的文件
+.mcp-server
+.ai-tracker
+mcp-server/
+

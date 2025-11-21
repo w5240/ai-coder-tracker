@@ -1,0 +1,77 @@
+name: Release Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+        include:
+          - os: macos-latest
+            artifact_name: ai-code-tracker-mac
+          - os: windows-latest
+            artifact_name: ai-code-tracker-win
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Create .npmrc for legacy peer deps
+        run: echo "legacy-peer-deps=true" > .npmrc
+
+      - name: Build Extension
+        run: pnpm run build
+
+      - name: Rename VSIX for upload
+        shell: bash
+        run: |
+          # Find the generated vsix file
+          VSIX_FILE=$(find . -maxdepth 1 -name "*.vsix" | head -n 1)
+          echo "Found VSIX: $VSIX_FILE"
+          # Rename it to include OS name
+          mv "$VSIX_FILE" "${{ matrix.artifact_name }}.vsix"
+
+      - name: Upload VSIX Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}.vsix
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            ai-code-tracker-mac/ai-code-tracker-mac.vsix
+            ai-code-tracker-win/ai-code-tracker-win.vsix
+          generate_release_notes: true
